@@ -35,60 +35,14 @@ st.title("🛒 Retail Return Fraud Review Queue")
 st.caption("Explainable Risk Analysis and Human Investigation System")
 
 # 1. Sample retailer dataset
-data = {
-    "Return_ID": [
-        "R101", "R102", "R103",
-        "R104", "R105", "R106"
-    ],
-    "Order_ID": [
-        "O101", "O102", "O102",
-        "O104", "O105", "O106"
-    ],
-    "Customer_ID": [
-        "C01", "C02", "C02",
-        "C03", "C02", "C04"
-    ],
-    "Product": [
-        "Shoes", "Phone", "Phone",
-        "Watch", "Bag", "Shirt"
-    ],
-    "Payment": [
-        2000, 15000, 15000, 3000, 1200, 800
-    ],
-    "Refund": [
-        2000, 15000, 15000, 3500, 1200, 800
-    ],
-    "Order_Date": [
-        "2026-11-01", "2026-11-02",
-        "2026-11-02", "2026-11-04",
-        "2026-11-05", "2026-11-06"
-    ],
-    "Shipping_Date": [
-        "2026-11-02", "2026-11-03",
-        "2026-11-03", "2026-11-03",
-        "2026-11-06", "2026-11-07"
-    ],
-    "Delivery_Date": [
-        "2026-11-05", "2026-11-07",
-        "2026-11-07", "2026-11-08",
-        "2026-11-09", "2026-11-10"
-    ],
-    "Return_Date": [
-        "2026-11-08", "2026-11-05",
-        "2026-11-09", "2026-11-10",
-        "2026-11-12", "2026-11-13"
-    ],
-    "Return_Reason": [
-        "Wrong size", "Damaged", "Defective",
-        "Damaged", "Not satisfied", "Wrong size"
-    ],
-    "Customer_Support": [
-        "Verified", "Pending",
-        "Repeated complaint", "Pending",
-        "Complaint received", "Verified"
-    ]
-}
+from pathlib import Path
 
+sample_path = Path(__file__).resolve().parent / "synthetic_retail_data.csv"
+if not sample_path.exists():
+    st.error("Default dataset missing. Upload synthetic_retail_data.csv to the GitHub repository beside app.py.")
+    st.stop()
+
+data = pd.read_csv(sample_path).to_dict(orient="list")
 df = pd.DataFrame(data)
 
 # 2. Sidebar and CSV upload
@@ -351,13 +305,13 @@ if page == "Dashboard":
         st.bar_chart(distribution)
 
     with right:
-        st.subheader("Customer Return Frequency")
+        st.subheader("Top 20 Customers by Return Frequency")
 
         customer_returns = df.groupby(
             "Customer_ID"
         )["Return_ID"].count()
 
-        st.bar_chart(customer_returns)
+        st.bar_chart(customer_returns.sort_values(ascending=False).head(20))
 
     st.subheader("Highest Priority Returns")
 
